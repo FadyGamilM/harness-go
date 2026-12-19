@@ -44,6 +44,10 @@ var registry = map[string]tool{
 			}
 			return "written", os.WriteFile(a["path"], []byte(a["content"]), 0o644)
 		}},
+	"delete_file": {"Delete one file, or one empty folder. Never recursive: delete a folder's files first.", map[string]string{"path": pathDesc},
+		func(a map[string]string) (string, error) {
+			return "deleted", os.Remove(a["path"]) // ponytail: os.Remove, not RemoveAll, so a folder can't vanish in one call
+		}},
 }
 
 // tools is what the model sees, built from the registry.
@@ -91,7 +95,7 @@ func runTools(calls []*genai.FunctionCall, paused bool) *genai.Content {
 		if err == nil {
 			out, err = runTool(c.Name, c.Args)
 		}
-		
+
 		resp := map[string]any{"output": out}
 		if err != nil {
 			resp = map[string]any{"error": err.Error()}

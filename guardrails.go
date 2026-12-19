@@ -12,7 +12,7 @@ const (
 	maxTokens = 300_000 // input plus output tokens per task
 )
 
-var askFirst = map[string]bool{"write_file": true} // changes something
+var askFirst = map[string]bool{"write_file": true, "delete_file": true} // changes something
 
 // One budget per task: count every model call, and say when either cap is reached.
 type budget struct{ steps, tokens int }
