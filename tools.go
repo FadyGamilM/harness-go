@@ -1,6 +1,7 @@
 package main
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -77,11 +78,20 @@ func runTool(name string, args map[string]any) (string, error) {
 
 // Every call gets exactly one response, all in ONE user message.
 // An error goes back as a result too: the model can recover from an error it can see.
-func runTools(calls []*genai.FunctionCall) *genai.Content {
+func runTools(calls []*genai.FunctionCall, paused bool) *genai.Content {
 	var parts []*genai.Part
 	for _, c := range calls {
 		fmt.Printf("  ↳ %s %v\n", c.Name, c.Args)
-		out, err := runTool(c.Name, c.Args)
+		var out string
+
+		err := gate(c.Name, c.Args)
+		if paused {
+			err = errors.New("budget reached, task paused")
+		}
+		if err == nil {
+			out, err = runTool(c.Name, c.Args)
+		}
+		
 		resp := map[string]any{"output": out}
 		if err != nil {
 			resp = map[string]any{"error": err.Error()}
