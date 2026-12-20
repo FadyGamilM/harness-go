@@ -26,7 +26,7 @@ func runAgent(messages []*genai.Content) []*genai.Content {
 			return messages[:start]
 		}
 		if res.UsageMetadata != nil {
-			b.count(int(res.UsageMetadata.TotalTokenCount))
+			b.count(cost(res.UsageMetadata))
 		}
 		// Append the whole content, never just the text: the history only ever grows.
 		messages = append(messages, res.Candidates[0].Content)

@@ -14,7 +14,7 @@ func main() {
 		if userPrompt == "" {
 			continue
 		}
-		msgsHistory := append(messages,
+		msgsHistory := append(compact(messages),
 			genai.NewContentFromText(userPrompt, genai.RoleUser))
 		messages = runAgent(msgsHistory)
 	}

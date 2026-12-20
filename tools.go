@@ -94,6 +94,7 @@ func runTools(calls []*genai.FunctionCall, paused bool) *genai.Content {
 		}
 		if err == nil {
 			out, err = runTool(c.Name, c.Args)
+			out = fit(out)
 		}
 
 		resp := map[string]any{"output": out}
